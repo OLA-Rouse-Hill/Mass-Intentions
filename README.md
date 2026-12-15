@@ -31,7 +31,16 @@ A small web app for the parish office. It reads the Mass intentions from a Googl
 
 - The event's **start time is the Mass time**. Events at the same time on the same day are combined into one Mass.
 - **All-day events** (e.g. "Third Sunday of Advent") appear as a note under that date.
-- The **event description** is shown in the app as a reminder, but is not printed.
+- The **event description** is the person who **offered the Mass** (a leading "Offered by:" or "Requested by:" is removed). It is printed as "Offered by …" unless that option is switched off.
+- Each intention gets a **colour dot**, set from its category:
+
+  | Dot | Group | Categories |
+  |---|---|---|
+  | 🟡 Yellow | Celebration / Anniversary | Thanksgiving, Birthday, Wedding Anniversary, Anniversary |
+  | 🟢 Green | General intention | Special Intention, Pro Populo, no category, anything else |
+  | 🟣 Violet | Death / Illness | Deceased, Recently Deceased, Deceased Anniversary, Ill Health, Surgery |
+
+  Staff can click a dot to change it. Colours and groups are set in [js/config.js](js/config.js).
 - Category spellings are tidied automatically. For example, `Deceased Anniv` becomes *Deceased Anniversary* and `RIP` becomes *Deceased*. The list lives in [js/config.js](js/config.js).
 
 ## Setup (one time, about 15 minutes)

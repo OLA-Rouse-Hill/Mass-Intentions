@@ -4,16 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mass Intentions</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%235b2333'/><path d='M14 6h4v6h6v4h-6v10h-4V16H8v-4h6z' fill='white'/></svg>">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#25468A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="logo" aria-hidden="true">✝</span>
+      <img class="logo" src="assets/logo-white.png" alt="Our Lady of the Angels">
       <div>
+        <p class="parish">Our Lady of the Angels Catholic Church</p>
         <h1>Mass Intentions</h1>
-        <p class="tagline">From the parish calendar to a printed list</p>
       </div>
     </div>
     <div class="auth">
@@ -67,7 +73,8 @@
       <p id="loaded-info" class="muted"></p>
       <p class="hint">
         Correct any spelling, choose a category, or drag <span class="handle-demo">⠿</span> to move an intention
-        to another Mass. Changes are saved automatically on this computer. They do not change Google Calendar.
+        to another Mass. The coloured dot follows the category. Click it to change the colour.
+        Changes are saved automatically on this computer. They do not change Google Calendar.
       </p>
       <div id="summary" class="summary"></div>
       <div id="days"></div>
@@ -105,9 +112,11 @@
             <option value="omit">Leave out</option>
           </select>
         </label>
-        <label class="field check">
-          <input type="checkbox" id="set-showCategory"> Show category, e.g. (Deceased)
-        </label>
+        <div class="field checks">
+          <label><input type="checkbox" id="set-showCategory"> Show category, e.g. (Deceased)</label>
+          <label><input type="checkbox" id="set-showOfferedBy"> Show who offered the Mass</label>
+          <label><input type="checkbox" id="set-showDots"> Show colour dots</label>
+        </div>
       </div>
       <div class="actions">
         <button id="download-btn" class="btn primary big">⤓ Download PDF</button>

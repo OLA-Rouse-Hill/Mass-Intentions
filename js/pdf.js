@@ -1,5 +1,7 @@
 // Builds the printable layout (a pdfmake document definition).
 // To change how the printed list looks, this is the file to edit.
+import { CONFIG } from './config.js';
+import { intentionColour } from './parser.js';
 import { dayName, dayMonth, formatRange, formatTime, longDate, todayISO } from './dates.js';
 
 const LINE = '#222';
@@ -21,21 +23,44 @@ export function printableDays(session, settings) {
     .filter((day) => day.masses.length);
 }
 
+function intentionLine(it, settings, base) {
+  const name = it.name.trim();
+  const category = it.category.trim();
+  const offeredBy = (it.offeredBy || '').trim();
+  const text = {
+    stack: [
+      {
+        text: settings.showCategory && category
+          ? [{ text: name }, { text: `  (${category})`, fontSize: base - 1 }]
+          : name,
+      },
+      settings.showOfferedBy && offeredBy
+        ? { text: `Offered by ${offeredBy}`, fontSize: base - 2, italics: true, color: '#555' }
+        : null,
+    ].filter(Boolean),
+  };
+  if (!settings.showDots) return { ...text, margin: [0, 0, 0, 2] };
+  const dot = base * 0.3;
+  return {
+    columns: [
+      {
+        width: dot * 2 + 5,
+        canvas: [{ type: 'ellipse', x: dot, y: base * 0.62, r1: dot, r2: dot, color: CONFIG.colours[intentionColour(it)].colour }],
+      },
+      { width: '*', ...text },
+    ],
+    columnGap: 0,
+    margin: [0, 0, 0, 2],
+  };
+}
+
 function intentionCell(mass, settings, base) {
   if (!mass.intentions.length) {
     return settings.unbooked === 'available'
       ? { text: 'Available', italics: true, color: '#777' }
       : { text: '' };
   }
-  return {
-    stack: mass.intentions.map((it) => ({
-      text:
-        settings.showCategory && it.category.trim()
-          ? [{ text: it.name.trim() }, { text: `  (${it.category.trim()})`, fontSize: base - 1 }]
-          : it.name.trim(),
-      margin: [0, 0, 0, 1],
-    })),
-  };
+  return { stack: mass.intentions.map((it) => intentionLine(it, settings, base)) };
 }
 
 function dayBlock(day, settings, base, isLast) {

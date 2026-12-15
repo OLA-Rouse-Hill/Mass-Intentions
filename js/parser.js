@@ -6,7 +6,8 @@
 //   "Pro Populo"                     → name only, no category
 //   "Available"                      → a Mass with no intention booked
 //   "A Smith (Deceased); B Jones (Ill Health)" → two intentions at one Mass
-// The event's start time is the Mass time. All-day events become a note on that day.
+// The event's start time is the Mass time; its description is who offered the Mass.
+// All-day events become a note on that day.
 import { CONFIG } from './config.js';
 import { eachDay, addDays } from './dates.js';
 
@@ -24,6 +25,31 @@ export function normaliseCategory(raw) {
     if ((c.match || []).some((p) => new RegExp(p, 'i').test(text))) return c.name;
   }
   return text;
+}
+
+/** Dot colour key (celebration / general / sorrow) for a category. */
+export function colourFor(category) {
+  const text = tidy(category);
+  if (!text) return CONFIG.defaultColour;
+  const known = CONFIG.categories.find((c) => c.name.toLowerCase() === text.toLowerCase());
+  if (known?.colour) return known.colour;
+  for (const [key, pattern] of Object.entries(CONFIG.colourKeywords || {})) {
+    if (new RegExp(`\\b(${pattern})`, 'i').test(text)) return key;
+  }
+  return CONFIG.defaultColour;
+}
+
+/** Colour shown for an intention: the one picked by staff, else from its category. */
+export const intentionColour = (it) =>
+  (it.colour && CONFIG.colours[it.colour] ? it.colour : colourFor(it.category));
+
+/** The event description holds who offered the Mass; drop a leading label like "Offered by:". */
+export function offeredByFrom(description) {
+  return plainText(description)
+    .split('\n')
+    .join(', ')
+    .replace(/^(mass\s+)?(offered|requested|req\.?|from|donor)(\s+by)?(?=[\s:\-–]|$)\s*[:\-–]?\s*/i, '')
+    .trim();
 }
 
 /** Parse one event title into intentions. Returns { unbooked, intentions:[{name, category}] }. */
@@ -97,9 +123,9 @@ export function buildDays(events, start, end) {
       mass = { id: uid(), time, intentions: [] };
       day.masses.push(mass);
     }
-    const notesText = plainText(ev.description);
+    const offeredBy = offeredByFrom(ev.description);
     for (const it of parseTitle(ev.summary).intentions) {
-      mass.intentions.push({ id: uid(), ...it, notes: notesText, eventId: ev.id || '' });
+      mass.intentions.push({ id: uid(), ...it, offeredBy, colour: '', eventId: ev.id || '' });
     }
   }
 

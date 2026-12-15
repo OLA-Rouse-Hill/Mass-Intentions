@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { buildDays, uid } from './parser.js';
+import { buildDays, uid, intentionColour, offeredByFrom } from './parser.js';
 import { buildDocDefinition, pdfFileName, printableDays } from './pdf.js';
 import * as gcal from './calendar.js';
 import { SAMPLE_EVENTS, SAMPLE_RANGE } from './sample-data.js';
@@ -13,6 +13,13 @@ const store = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 /** session = { source:'google'|'sample', calendarId, calendarName, timeZone, start, end, loadedAt, edited, days } */
 let session = load(KEYS.session);
 let settings = { ...CONFIG.printDefaults, ...load(KEYS.settings) };
+if (settings.parishName === 'Parish Name') settings.parishName = CONFIG.printDefaults.parishName;
+
+// Work saved by an older version kept the event description as "notes".
+for (const it of (session?.days || []).flatMap((d) => d.masses).flatMap((m) => m.intentions)) {
+  if (it.offeredBy == null) it.offeredBy = offeredByFrom(it.notes || '');
+  delete it.notes;
+}
 let prefs = load(KEYS.prefs) || {};
 let calendars = [];
 let undoStack = [];
@@ -209,11 +216,18 @@ function renderSummary() {
     intentions += n;
     if (!n) unbooked++;
   }
+  const byColour = Object.fromEntries(Object.keys(CONFIG.colours).map((k) => [k, 0]));
+  for (const d of session.days) for (const m of d.masses) for (const it of m.intentions)
+    if (it.name.trim()) byColour[intentionColour(it)]++;
   const pill = (n, label) => h('span', {}, h('strong', {}, String(n)), ` ${label}`);
   $('#summary').replaceChildren(
     pill(masses, masses === 1 ? 'Mass' : 'Masses'),
     pill(intentions, intentions === 1 ? 'intention' : 'intentions'),
     pill(unbooked, 'available'),
+    h('span', { class: 'legend-gap' }),
+    ...Object.entries(CONFIG.colours).map(([key, c]) =>
+      h('span', { class: 'legend', title: `${c.label}: ${byColour[key]}` },
+        h('i', { class: 'dot', style: `--dot:${c.colour}` }), ` ${c.label} `, h('strong', {}, String(byColour[key])))),
   );
 }
 
@@ -247,13 +261,26 @@ function renderMass(mass, di, mi) {
   );
 }
 
+function colourDot(it) {
+  const key = intentionColour(it);
+  const c = CONFIG.colours[key];
+  return h('button', {
+    class: 'dot-btn', style: `--dot:${c.colour}`, dataset: { action: 'cycle-colour' },
+    title: `${c.label}${it.colour ? '' : ' (from category)'}. Click to change.`, 'aria-label': `Colour: ${c.label}. Click to change.`,
+  });
+}
+
 function renderIntention(it, ii) {
   return h('li', { class: 'intention', dataset: { ii } },
     h('span', { class: 'handle', draggable: 'true', title: 'Drag to move to another Mass' }, '⠿'),
+    colourDot(it),
     h('input', { type: 'text', class: 'name', value: it.name, placeholder: 'Name / intention', dataset: { field: 'name' }, 'aria-label': 'Name' }),
     h('input', { type: 'text', class: 'category', value: it.category, placeholder: 'Category', list: 'category-list', dataset: { field: 'category' }, 'aria-label': 'Category' }),
     h('button', { class: 'icon', title: 'Remove this intention', dataset: { action: 'remove-intention' } }, '✕'),
-    it.notes ? h('div', { class: 'notes', title: 'From the calendar event description (not printed)' }, it.notes) : null,
+    h('label', { class: 'offered' },
+      h('span', {}, 'Offered by'),
+      h('input', { type: 'text', value: it.offeredBy || '', placeholder: '(not recorded)', dataset: { field: 'offeredBy' } }),
+    ),
   );
 }
 
@@ -277,6 +304,7 @@ function onInput(e) {
   if (!typingSnapshotTaken) { snapshot(); typingSnapshotTaken = true; }
   if (field === 'note') day.note = e.target.value;
   else if (intention) intention[field] = e.target.value;
+  if (field === 'category') e.target.closest('.intention').querySelector('.dot-btn').replaceWith(colourDot(intention));
   changed({ rerender: false });
 }
 
@@ -294,10 +322,15 @@ function onChange(e) {
 function onClick(e) {
   const action = e.target.closest('[data-action]')?.dataset.action;
   if (!action) return;
-  const { di, day, mass, mi, ii } = locate(e.target);
+  const { di, day, mass, mi, ii, intention } = locate(e.target);
   snapshot();
-  if (action === 'add-intention') {
-    mass.intentions.push({ id: uid(), name: '', category: '', notes: '', eventId: '' });
+  if (action === 'cycle-colour') {
+    const keys = Object.keys(CONFIG.colours);
+    intention.colour = keys[(keys.indexOf(intentionColour(intention)) + 1) % keys.length];
+    e.target.closest('.dot-btn').replaceWith(colourDot(intention));
+    changed({ rerender: false });
+  } else if (action === 'add-intention') {
+    mass.intentions.push({ id: uid(), name: '', category: '', offeredBy: '', colour: '', eventId: '' });
     changed();
     document.querySelector(`.mass[data-di="${di}"][data-mi="${mi}"] li:last-child .name`)?.focus();
   } else if (action === 'remove-intention') {
@@ -374,7 +407,7 @@ function onDragEnd() {
 }
 
 // ── Step 3: print ──────────────────────────────────────────────────────────
-const SETTING_FIELDS = ['parishName', 'title', 'paperSize', 'fontSize', 'unbooked', 'showCategory'];
+const SETTING_FIELDS = ['parishName', 'title', 'paperSize', 'fontSize', 'unbooked', 'showCategory', 'showOfferedBy', 'showDots'];
 
 function initSettingsForm() {
   for (const key of SETTING_FIELDS) {
