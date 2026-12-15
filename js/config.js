@@ -7,7 +7,7 @@ export const CONFIG = {
   // Google OAuth Client ID (Google Cloud Console → Google Auth Platform → Clients).
   // It is not a secret: it only works on the web addresses you allow there.
   // Looks like: '1234567890-abcdefg.apps.googleusercontent.com'
-  googleClientId: '',
+  googleClientId: '93237049847-40g91n8cchbbc6p6iqq196v912hmntnb.apps.googleusercontent.com',
 
   // Optional: the Calendar ID to select automatically (Google Calendar →
   // Settings → your calendar → "Integrate calendar" → Calendar ID).
