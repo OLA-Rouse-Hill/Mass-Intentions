@@ -8,6 +8,8 @@ A small web app for the parish office. It reads the Mass intentions from a Googl
 
 ## How staff use it
 
+A step-by-step tutorial opens automatically the first time someone uses the app on a computer. It can be reopened any time with **? How to use** at the top of the page. The ⓘ buttons next to fields and options show short tips. The tutorial wording is in [js/tutorial.js](js/tutorial.js).
+
 1. **Sign in with Google.** Use an account that can see the Mass intentions calendar.
 2. **Pick the calendar and dates.** "Next week" is selected by default. Then click **Load intentions**.
 3. **Check and organise.**
@@ -105,4 +107,5 @@ js/parser.js        event titles → intentions
 js/pdf.js           printed layout (uses pdfmake)
 js/dates.js         date/time formatting
 js/sample-data.js   made-up example events
+js/tutorial.js      first-time tutorial pop-up (wording lives here)
 ```

@@ -23,8 +23,9 @@
       </div>
     </div>
     <div class="auth">
+      <button id="help-btn" class="btn" title="Open the step-by-step tutorial">? How to use</button>
       <span id="user-label" class="muted"></span>
-      <button id="signin-btn" class="btn primary">Sign in with Google</button>
+      <button id="signin-btn" class="btn primary" title="Use the Google account from your login email">Sign in with Google</button>
       <button id="signout-btn" class="btn" hidden>Sign out</button>
     </div>
   </header>
@@ -36,20 +37,20 @@
     <section class="card" id="step-load">
       <h2><span class="step">1</span> Choose the calendar and dates</h2>
       <div class="fields">
-        <label class="field wide">Calendar
+        <label class="field wide"><span class="label">Calendar <button type="button" class="info" data-tip="The parish calendar that holds the Mass intentions. If it isn't listed, ask the parish office to share it with your Google account.">i</button></span>
           <select id="calendar-select" disabled>
             <option>Sign in to see your calendars</option>
           </select>
         </label>
-        <label class="field">From
+        <label class="field"><span class="label">From <button type="button" class="info" data-tip="The first day to include. Most lists start on a Sunday.">i</button></span>
           <input type="date" id="date-from" required>
         </label>
-        <label class="field">To
+        <label class="field"><span class="label">To <button type="button" class="info tip-left" data-tip="The last day to include (inclusive). You can load up to 3 months at once.">i</button></span>
           <input type="date" id="date-to" required>
         </label>
       </div>
       <div class="quick">
-        <span class="muted">Quick pick:</span>
+        <span class="muted">Quick pick <button type="button" class="info" data-tip="Fills in the From and To dates for you. Weeks run Sunday to Saturday.">i</button></span>
         <button class="chip" data-range="this-week">This week</button>
         <button class="chip" data-range="next-week">Next week</button>
         <button class="chip" data-range="this-month">This month</button>
@@ -58,6 +59,7 @@
       <div class="actions">
         <button id="load-btn" class="btn primary big" disabled>Load intentions</button>
         <button id="demo-btn" class="btn link">Try it with sample data</button>
+        <button type="button" class="info" data-tip="Loads made-up example intentions so you can practise. Nothing is read from the calendar.">i</button>
       </div>
     </section>
 
@@ -77,6 +79,16 @@
         Changes are saved automatically on this computer. They do not change Google Calendar.
       </p>
       <div id="summary" class="summary"></div>
+      <div class="col-head">
+        <div>Mass time <button type="button" class="info" data-tip="Change the time if the calendar entry is wrong. Masses are re-sorted automatically. 🗑 removes the whole Mass.">i</button></div>
+        <div class="col-head-int">
+          <span></span>
+          <span><button type="button" class="info" data-tip="Colour dot: yellow = celebration / anniversary, green = general intention, violet = death / illness. It follows the category. Click a dot to change it.">i</button></span>
+          <span>Name / intention <button type="button" class="info" data-tip="Who the Mass is offered for. Fix spelling here. Drag ⠿ to move it to another Mass. ✕ removes it.">i</button></span>
+          <span>Category <button type="button" class="info tip-left" data-tip="Pick from the list or type your own, e.g. Deceased, Ill Health, Thanksgiving. Printed in brackets after the name.">i</button></span>
+          <span></span>
+        </div>
+      </div>
       <div id="days"></div>
     </section>
 
@@ -84,20 +96,20 @@
     <section class="card" id="step-print" hidden>
       <h2><span class="step">3</span> Print</h2>
       <div class="fields">
-        <label class="field wide">Parish name
-          <input type="text" id="set-parishName">
+        <label class="field wide"><span class="label">Parish name <button type="button" class="info" data-tip="Printed at the top of the page. Leave empty to leave it out.">i</button></span>
+          <input type="text" id="set-parishName" placeholder="e.g. Our Lady of the Angels Catholic Church">
         </label>
-        <label class="field wide">Heading
-          <input type="text" id="set-title">
+        <label class="field wide"><span class="label">Heading <button type="button" class="info tip-left" data-tip="The main title of the printout, e.g. Mass Intentions or Christmas Mass Intentions.">i</button></span>
+          <input type="text" id="set-title" placeholder="e.g. Mass Intentions">
         </label>
-        <label class="field">Paper size
+        <label class="field"><span class="label">Paper size <button type="button" class="info" data-tip="A4 is the standard paper size in Australia.">i</button></span>
           <select id="set-paperSize">
             <option value="A4">A4</option>
             <option value="LETTER">Letter</option>
             <option value="LEGAL">Legal</option>
           </select>
         </label>
-        <label class="field">Text size
+        <label class="field"><span class="label">Text size <button type="button" class="info" data-tip="Larger text is easier to read at the altar or ambo, but may need more pages.">i</button></span>
           <select id="set-fontSize">
             <option value="10">Small</option>
             <option value="11">Normal</option>
@@ -105,7 +117,7 @@
             <option value="13">Extra large</option>
           </select>
         </label>
-        <label class="field">Masses with no intention
+        <label class="field"><span class="label">Masses with no intention <button type="button" class="info tip-left" data-tip="Show “Available” prints the word Available. Leave blank prints the time with an empty space. Leave out skips that Mass completely.">i</button></span>
           <select id="set-unbooked">
             <option value="available">Show “Available”</option>
             <option value="blank">Leave blank</option>
@@ -113,14 +125,15 @@
           </select>
         </label>
         <div class="field checks">
-          <label><input type="checkbox" id="set-showCategory"> Show category, e.g. (Deceased)</label>
-          <label><input type="checkbox" id="set-showOfferedBy"> Show who offered the Mass</label>
-          <label><input type="checkbox" id="set-showDots"> Show colour dots</label>
+          <label><input type="checkbox" id="set-showCategory"> Show category, e.g. (Deceased) <button type="button" class="info tip-left" data-tip="Prints the category in brackets after each name.">i</button></label>
+          <label><input type="checkbox" id="set-showOfferedBy"> Show who offered the Mass <button type="button" class="info tip-left" data-tip="Prints “Offered by …” in small text under each intention. It comes from the calendar event's description.">i</button></label>
+          <label><input type="checkbox" id="set-showDots"> Show colour dots <button type="button" class="info tip-left" data-tip="Prints the coloured dots next to each intention. On a black-and-white printer they appear grey.">i</button></label>
         </div>
       </div>
       <div class="actions">
         <button id="download-btn" class="btn primary big">⤓ Download PDF</button>
         <button id="preview-btn" class="btn big">Preview</button>
+        <button type="button" class="info" data-tip="Preview shows the PDF below so you can check it. Download PDF saves it to your computer so you can print it or attach it to an email.">i</button>
       </div>
       <div id="preview-wrap" class="preview" hidden>
         <iframe id="preview" title="PDF preview"></iframe>

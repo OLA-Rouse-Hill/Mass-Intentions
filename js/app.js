@@ -3,6 +3,7 @@ import { buildDays, uid, intentionColour, offeredByFrom } from './parser.js';
 import { buildDocDefinition, pdfFileName, printableDays } from './pdf.js';
 import * as gcal from './calendar.js';
 import { SAMPLE_EVENTS, SAMPLE_RANGE } from './sample-data.js';
+import { initTutorial } from './tutorial.js';
 import { weekRange, monthRange, formatRange, dayName, dayMonth } from './dates.js';
 
 // ── Storage ────────────────────────────────────────────────────────────────
@@ -240,7 +241,7 @@ function renderDay(day, di) {
   return h('div', { class: `day${day.masses.length ? '' : ' empty'}`, dataset: { di } },
     h('div', { class: 'day-head' },
       h('h3', {}, `${dayName(day.date)} ${dayMonth(day.date)}`),
-      h('input', { type: 'text', class: 'day-note', value: day.note, placeholder: 'Feast day or note (optional, printed under the date)', dataset: { field: 'note' } }),
+      h('input', { type: 'text', class: 'day-note', value: day.note, placeholder: 'Feast day or note, e.g. Christmas Day (optional, printed under the date)', title: 'Optional. Printed in italics under the date.', dataset: { field: 'note' } }),
     ),
     day.masses.map((m, mi) => renderMass(m, di, mi)),
     h('button', { class: 'add', dataset: { action: 'add-mass' } }, day.masses.length ? '+ Add another Mass' : 'No Masses. + Add a Mass'),
@@ -274,12 +275,12 @@ function renderIntention(it, ii) {
   return h('li', { class: 'intention', dataset: { ii } },
     h('span', { class: 'handle', draggable: 'true', title: 'Drag to move to another Mass' }, '⠿'),
     colourDot(it),
-    h('input', { type: 'text', class: 'name', value: it.name, placeholder: 'Name / intention', dataset: { field: 'name' }, 'aria-label': 'Name' }),
-    h('input', { type: 'text', class: 'category', value: it.category, placeholder: 'Category', list: 'category-list', dataset: { field: 'category' }, 'aria-label': 'Category' }),
+    h('input', { type: 'text', class: 'name', value: it.name, placeholder: 'e.g. John Smith', dataset: { field: 'name' }, 'aria-label': 'Name' }),
+    h('input', { type: 'text', class: 'category', value: it.category, placeholder: 'e.g. Deceased', list: 'category-list', dataset: { field: 'category' }, 'aria-label': 'Category' }),
     h('button', { class: 'icon', title: 'Remove this intention', dataset: { action: 'remove-intention' } }, '✕'),
     h('label', { class: 'offered' },
       h('span', {}, 'Offered by'),
-      h('input', { type: 'text', value: it.offeredBy || '', placeholder: '(not recorded)', dataset: { field: 'offeredBy' } }),
+      h('input', { type: 'text', value: it.offeredBy || '', placeholder: 'e.g. The Smith family (optional)', title: 'Who offered (requested) this Mass. Read from the calendar event description.', dataset: { field: 'offeredBy' } }),
     ),
   );
 }
@@ -462,6 +463,12 @@ function hidePreview() {
 
 // ── Start up ───────────────────────────────────────────────────────────────
 function init() {
+  // Info buttons: screen readers read the tip; a second click/tap closes it.
+  document.querySelectorAll('.info').forEach((b) => {
+    b.setAttribute('aria-label', `Help: ${b.dataset.tip}`);
+    b.addEventListener('mousedown', (e) => { if (document.activeElement === b) { e.preventDefault(); b.blur(); } });
+  });
+  initTutorial($('#help-btn'));
   $('#category-list').replaceChildren(...CONFIG.categories.map((c) => h('option', { value: c.name })));
   setRange(session ? [session.start, session.end] : weekRange(1));
   initSettingsForm();
