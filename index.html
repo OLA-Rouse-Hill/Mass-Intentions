@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mass Intentions</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%235b2333'/><path d='M14 6h4v6h6v4h-6v10h-4V16H8v-4h6z' fill='white'/></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">✝</span>
+      <div>
+        <h1>Mass Intentions</h1>
+        <p class="tagline">From the parish calendar to a printed list</p>
+      </div>
+    </div>
+    <div class="auth">
+      <span id="user-label" class="muted"></span>
+      <button id="signin-btn" class="btn primary">Sign in with Google</button>
+      <button id="signout-btn" class="btn" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <!-- Step 1 -->
+    <section class="card" id="step-load">
+      <h2><span class="step">1</span> Choose the calendar and dates</h2>
+      <div class="fields">
+        <label class="field wide">Calendar
+          <select id="calendar-select" disabled>
+            <option>Sign in to see your calendars</option>
+          </select>
+        </label>
+        <label class="field">From
+          <input type="date" id="date-from" required>
+        </label>
+        <label class="field">To
+          <input type="date" id="date-to" required>
+        </label>
+      </div>
+      <div class="quick">
+        <span class="muted">Quick pick:</span>
+        <button class="chip" data-range="this-week">This week</button>
+        <button class="chip" data-range="next-week">Next week</button>
+        <button class="chip" data-range="this-month">This month</button>
+        <button class="chip" data-range="next-month">Next month</button>
+      </div>
+      <div class="actions">
+        <button id="load-btn" class="btn primary big" disabled>Load intentions</button>
+        <button id="demo-btn" class="btn link">Try it with sample data</button>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="card" id="step-organise" hidden>
+      <div class="section-head">
+        <h2><span class="step">2</span> Check and organise</h2>
+        <div class="head-tools">
+          <button id="undo-btn" class="btn" disabled title="Undo the last change">↶ Undo</button>
+          <button id="reload-btn" class="btn" title="Throw away changes and read the calendar again">⟳ Reload from calendar</button>
+        </div>
+      </div>
+      <p id="loaded-info" class="muted"></p>
+      <p class="hint">
+        Correct any spelling, choose a category, or drag <span class="handle-demo">⠿</span> to move an intention
+        to another Mass. Changes are saved automatically on this computer. They do not change Google Calendar.
+      </p>
+      <div id="summary" class="summary"></div>
+      <div id="days"></div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="card" id="step-print" hidden>
+      <h2><span class="step">3</span> Print</h2>
+      <div class="fields">
+        <label class="field wide">Parish name
+          <input type="text" id="set-parishName">
+        </label>
+        <label class="field wide">Heading
+          <input type="text" id="set-title">
+        </label>
+        <label class="field">Paper size
+          <select id="set-paperSize">
+            <option value="A4">A4</option>
+            <option value="LETTER">Letter</option>
+            <option value="LEGAL">Legal</option>
+          </select>
+        </label>
+        <label class="field">Text size
+          <select id="set-fontSize">
+            <option value="10">Small</option>
+            <option value="11">Normal</option>
+            <option value="12">Large</option>
+            <option value="13">Extra large</option>
+          </select>
+        </label>
+        <label class="field">Masses with no intention
+          <select id="set-unbooked">
+            <option value="available">Show “Available”</option>
+            <option value="blank">Leave blank</option>
+            <option value="omit">Leave out</option>
+          </select>
+        </label>
+        <label class="field check">
+          <input type="checkbox" id="set-showCategory"> Show category, e.g. (Deceased)
+        </label>
+      </div>
+      <div class="actions">
+        <button id="download-btn" class="btn primary big">⤓ Download PDF</button>
+        <button id="preview-btn" class="btn big">Preview</button>
+      </div>
+      <div id="preview-wrap" class="preview" hidden>
+        <iframe id="preview" title="PDF preview"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-foot muted">
+    Reads the calendar only. Nothing is stored online. Your edits stay in this browser.
+  </footer>
+
+  <datalist id="category-list"></datalist>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.3.16/build/pdfmake.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.3.16/build/vfs_fonts.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
