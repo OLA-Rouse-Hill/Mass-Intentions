@@ -52,8 +52,7 @@ const SLIDES = [
         <li>Pick the <strong>Mass intentions calendar</strong> from the list.</li>
         <li>Choose the dates, or use a <strong>Quick pick</strong> such as <em>Next week</em>.</li>
         <li>Click <strong>Load intentions</strong>.</li>
-      </ol>
-      <p class="tut-note">Calendar not in the list? Ask the parish office to share it with your Google account.</p>`,
+      </ol>`,
   },
   {
     title: 'Step 2: Check and organise',
